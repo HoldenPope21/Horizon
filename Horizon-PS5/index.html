@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horizon TV</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0f0f0f;
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    overflow-x: hidden;
+}
+
+/* TOP BAR */
+.topbar {
+    height: 72px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    padding: 0 38px;
+    background: #0f0f0f;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    letter-spacing: -1.5px;
+}
+
+.logo span {
+    color: #ff0033;
+}
+
+.search {
+    display: flex;
+    margin-left: auto;
+    margin-right: 30px;
+    width: 520px;
+    height: 42px;
+}
+
+.search input {
+    flex: 1;
+    background: #121212;
+    border: 1px solid #303030;
+    border-radius: 25px 0 0 25px;
+    color: white;
+    padding: 0 18px;
+    font-size: 16px;
+    outline: none;
+}
+
+.search button {
+    width: 65px;
+    background: #272727;
+    border: 1px solid #303030;
+    border-radius: 0 25px 25px 0;
+    color: white;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+/* SIDEBAR */
+.sidebar {
+    position: fixed;
+    top: 72px;
+    left: 0;
+    bottom: 0;
+    width: 90px;
+    background: #0f0f0f;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 15px;
+    z-index: 5;
+}
+
+.navitem {
+    width: 76px;
+    min-height: 76px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: #eee;
+    cursor: pointer;
+}
+
+.navitem .symbol {
+    font-size: 23px;
+}
+
+.navitem:hover,
+.navitem:focus {
+    background: #272727;
+    outline: 2px solid white;
+}
+
+/* MAIN */
+main {
+    margin-left: 110px;
+    padding: 90px 42px 50px;
+}
+
+/* FEATURED AREA */
+.feature {
+    position: relative;
+    height: 380px;
+    border-radius: 18px;
+    overflow: hidden;
+    background:
+      linear-gradient(90deg, #151515 0%, rgba(15,15,15,.85) 35%, transparent 100%),
+      linear-gradient(0deg, #0f0f0f, transparent 50%),
+      #282828;
+    display: flex;
+    align-items: center;
+    padding: 45px;
+    margin-bottom: 38px;
+}
+
+.feature-content {
+    max-width: 480px;
+    position: relative;
+    z-index: 2;
+}
+
+.feature-tag {
+    color: #aaa;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.feature h1 {
+    font-size: 38px;
+    margin: 14px 0;
+}
+
+.feature p {
+    color: #ccc;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.feature button {
+    margin-top: 15px;
+    background: white;
+    color: black;
+    border: none;
+    border-radius: 22px;
+    padding: 13px 25px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* CATEGORIES */
+.categories {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 0 0 20px;
+}
+
+.category {
+    background: #272727;
+    color: white;
+    border: none;
+    padding: 10px 17px;
+    border-radius: 9px;
+    font-size: 14px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.category.active {
+    background: white;
+    color: black;
+}
+
+/* VIDEO AREA */
+h2 {
+    font-size: 22px;
+    margin: 15px 0 20px;
+}
+
+#videos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 18px;
+}
+
+.video {
+    background: transparent;
+    border: none;
+    color: white;
+    text-align: left;
+    padding: 0;
+    cursor: pointer;
+    min-width: 0;
+}
+
+.video img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
+    background: #272727;
+}
+
+.video h3 {
+    font-size: 15px;
+    line-height: 1.4;
+    margin: 10px 0;
+    font-weight: 600;
+}
+
+.video:hover img,
+.video:focus img {
+    outline: 3px solid white;
+    transform: scale(1.025);
+}
+
+.video:focus {
+    outline: none;
+}
+
+#player {
+    display: none;
+    margin: 0 0 35px;
+    width: 100%;
+    max-width: 1100px;
+}
+
+#player iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 14px;
+}
+
+button:focus,
+input:focus {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}
+
+@media(max-width: 1100px) {
+    #videos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .feature {
+        height: 300px;
+    }
+}
+
+@media(max-width: 750px) {
+    .sidebar {
+        width: 65px;
+    }
+
+    main {
+        margin-left: 70px;
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    #videos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search {
+        width: 55%;
+        margin-right: 0;
+    }
+
+    .feature {
+        padding: 25px;
+        height: 260px;
+    }
+
+    .feature h1 {
+        font-size: 27px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="logo"><span>▶</span> Horizon</div>
+
+    <div class="search">
+        <input id="search" type="text"
+               placeholder="Search Horizon"
+               onkeydown="if(event.key==='Enter') searchVideos()">
+        <button onclick="searchVideos()">⌕</button>
+    </div>
+</header>
+
+<aside class="sidebar">
+    <div class="navitem" tabindex="0" onclick="loadVideos('trending')">
+        <span class="symbol">⌂</span>
+        Home
+    </div>
+
+    <div class="navitem" tabindex="0" onclick="loadVideos('Horizon Shorts')">
+        <span class="symbol">▣</span>
+        Shorts
+    </div>
+
+    <div class="navitem" tabindex="0" onclick="loadVideos('music')">
+        <span class="symbol">♫</span>
+        Music
+    </div>
+
+    <div class="navitem" tabindex="0" onclick="loadVideos('gaming')">
+        <span class="symbol">🎮</span>
+        Gaming
+    </div>
+
+    <div class="navitem" tabindex="0" onclick="loadVideos('sports')">
+        <span class="symbol">⚽</span>
+        Sports
+    </div>
+</aside>
+
+<main>
+
+    <section class="feature">
+        <div class="feature-content">
+            <div class="feature-tag">RECOMMENDED FOR YOU</div>
+            <h1>Discover something new</h1>
+            <p>Explore videos, music, gaming, entertainment and more.</p>
+            <button onclick="loadVideos('popular videos')">
+                Explore videos
+            </button>
+        </div>
+    </section>
+
+    <div class="categories">
+        <button class="category active" onclick="loadVideos('trending')">All</button>
+        <button class="category" onclick="loadVideos('music')">Music</button>
+        <button class="category" onclick="loadVideos('gaming')">Gaming</button>
+        <button class="category" onclick="loadVideos('live')">Live</button>
+        <button class="category" onclick="loadVideos('comedy')">Comedy</button>
+        <button class="category" onclick="loadVideos('sports')">Sports</button>
+        <button class="category" onclick="loadVideos('technology')">Technology</button>
+    </div>
+
+    <div id="player"></div>
+
+    <h2 id="heading">Recommended videos</h2>
+
+    <section id="videos">
+        Loading videos...
+    </section>
+
+</main>
+
+<script src="script.js?v=2"></script>
+<script src="auth.js"></script>
+</body>
+</html>
