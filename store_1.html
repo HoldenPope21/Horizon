@@ -1,0 +1,688 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horizon Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1017;color:#eef1f7;font-family:Arial,system-ui,sans-serif}
+button,a{font:inherit;cursor:pointer;color:inherit}
+button{border:0}
+nav{position:fixed;inset:0 auto 0 0;width:230px;background:#121724;padding:22px 15px;overflow-y:auto;z-index:5}
+.logo{font-size:23px;font-weight:bold;margin:8px 8px 28px}
+.logo i{display:inline-block;width:28px;height:18px;background:linear-gradient(#ffb347,#ff6b6b);border-bottom:3px solid #5eead4;border-radius:20px 20px 0 0;margin-right:8px}
+.tab{display:block;width:100%;padding:13px 15px;text-align:left;background:none;border-radius:11px;margin:4px 0}
+.tab.active,.tab:hover{background:#26334b;font-weight:bold}
+.admin{width:100%;padding:14px;margin-top:20px;background:#202b40;color:#5eead4;border-radius:12px;font-weight:bold}
+main{margin-left:230px;padding:30px 36px 125px}
+#featured{min-height:250px;padding:32px;border-radius:22px;background:linear-gradient(120deg,#1d3b46,#2c2342 60%,#4a2a2a);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end}
+#featured h1{font-size:40px;margin:0 0 8px}
+#featured p{color:#cdd5e5}
+.go,.primary{display:inline-block;padding:12px 24px;border-radius:11px;background:#5eead4;color:#0d1017;font-weight:bold}
+h2{margin:27px 0 16px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{display:flex;align-items:center;gap:15px;padding:15px;border-radius:16px;background:#171c29;text-align:left;width:100%}
+.card:hover{background:#242d42}
+.icon{flex:none;width:70px;height:70px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;color:#0d1017}
+.card b{display:block;font-size:18px}
+.card small{color:#9aa4b8}
+button:focus,a:focus,input:focus,textarea:focus,select:focus{outline:3px solid #5eead4;outline-offset:3px}
+.overlay{display:none;position:fixed;inset:0;z-index:10;background:#05070cef;align-items:center;justify-content:center;padding:15px;overflow:auto}
+.panel{width:min(650px,95vw);max-height:92vh;overflow:auto;padding:27px;background:#171c29;border-radius:22px}
+.panel p{color:#b9c2d5;line-height:1.5}
+.field{margin:14px 0}
+.field label{display:block;margin-bottom:7px;color:#cbd5e1}
+.field input,.field textarea,.field select{width:100%;padding:12px;background:#0d1017;color:white;border:1px solid #364258;border-radius:9px}
+.field textarea{min-height:100px;resize:vertical}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.secondary{background:#2a3348;padding:12px 22px;border-radius:10px}
+.source{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;margin:10px 0;background:#222c40;border-radius:12px}
+.source small{display:block;color:#aab5ca;overflow-wrap:anywhere;margin-top:5px}
+.source a{background:#5eead4;color:#0d1017;padding:10px 14px;border-radius:9px;text-decoration:none;font-weight:bold;white-space:nowrap}
+.manage-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#222c40;padding:12px;border-radius:10px;margin:9px 0}
+.manage-item span{overflow-wrap:anywhere}
+.manage-actions{display:flex;gap:6px}
+.edit,.delete{padding:9px 12px;border-radius:8px}
+.edit{background:#30435e}
+.delete{background:#512b35;color:#ffb4b4}
+.notice{color:#9aa4b8;font-size:13px}
+#musicbar{position:fixed;bottom:12px;right:12px;z-index:8;background:#20283a;border:1px solid #39465e;border-radius:14px;padding:10px;display:flex;align-items:center;gap:9px;box-shadow:0 5px 20px #0008}
+#musicbar button{background:none;color:#5eead4;font-size:19px}
+#volume{width:85px;accent-color:#5eead4}
+#music-status{font-size:12px;color:#aab5ca}
+#spotify-section{margin:30px 0;padding:20px;background:#171c29;border-radius:18px}
+#spotify-section iframe{display:block;width:100%;border:0;border-radius:12px}
+@media(max-width:750px){
+nav{position:static;width:auto;padding:14px}
+.tab{display:inline-block;width:auto}
+main{margin:0;padding:15px 15px 130px}
+#featured h1{font-size:30px}
+#musicbar{right:7px;bottom:7px;left:7px;justify-content:center}
+#spotify-section iframe{height:352px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+ <div class="logo"><i></i>Horizon Store</div>
+ <div id="tabs"></div>
+ <button class="admin" id="manager-button">⚙ Store Manager</button>
+</nav>
+
+<main>
+ <section id="featured">
+  <h1>Horizon Store</h1>
+  <p>Your games and apps in one place.</p>
+  <button class="go" id="featured-button">Explore</button>
+ </section>
+
+ <h2 id="heading">All apps</h2>
+ <div id="grid"></div>
+
+ <!-- SPOTIFY PLAYER -->
+ <section id="spotify-section">
+  <h2>♫ Spotify Music</h2>
+  <p class="notice">Listen to your Spotify track directly inside Horizon Store.</p>
+  <iframe
+   title="Spotify music player"
+   src="https://open.spotify.com/embed/track/4LJhJ6DQS7NwE7UKtvcM52?utm_source=generator&si=e4cd54810bf54e67"
+   height="352"
+   allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+   loading="lazy">
+  </iframe>
+ </section>
+</main>
+
+<!-- GAME DETAILS -->
+<div class="overlay" id="details">
+ <div class="panel">
+  <div class="icon" id="detail-icon"></div>
+  <h2 id="detail-name"></h2>
+  <p id="detail-text"></p>
+  <h3>Download Sources</h3>
+  <div id="sources"></div>
+  <div class="actions">
+   <button class="secondary" data-close="details">Back</button>
+  </div>
+ </div>
+</div>
+
+<!-- STORE MANAGER -->
+<div class="overlay" id="manager">
+ <div class="panel">
+  <h2>Horizon Store Manager</h2>
+  <p>Add games and as many download sources as you need.</p>
+
+  <form id="game-form">
+   <input type="hidden" id="edit-index" value="-1">
+
+   <div class="field">
+    <label>Game / App Name</label>
+    <input id="game-name" required maxlength="70" placeholder="Game name">
+   </div>
+
+   <div class="field">
+    <label>Category</label>
+    <select id="game-category">
+     <option>Games</option>
+     <option>Video</option>
+     <option>Tools</option>
+     <option>Emulators</option>
+     <option>Other</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>Description</label>
+    <textarea id="game-description" placeholder="Describe your game"></textarea>
+   </div>
+
+   <div class="field">
+    <label>Game Color</label>
+    <input type="color" id="game-color" value="#5eead4">
+   </div>
+
+   <div class="field">
+    <label>Download Sources</label>
+    <p class="notice">One source per line:</p>
+    <p class="notice">Source Name | https://example.com/file.pkg</p>
+    <textarea id="game-sources" required placeholder="Source 1 | https://example.com/game.pkg&#10;Source 2 | https://example.com/game.pkg"></textarea>
+   </div>
+
+   <div class="actions">
+    <button class="primary" id="save-game" type="submit">Add Game</button>
+    <button class="secondary" type="button" id="cancel-edit">Clear</button>
+   </div>
+  </form>
+
+  <h2>My Games</h2>
+  <div id="manage-list"></div>
+
+  <h2>Background Music</h2>
+  <div class="field">
+   <label>Music URL or local file path</label>
+   <input id="music-url" placeholder="music/background.mp3">
+  </div>
+
+  <div class="field">
+   <label>Or choose an audio file from your computer</label>
+   <input type="file" id="music-file" accept="audio/*">
+   <p class="notice">A selected file plays during this browser session. Use a URL or relative file path to restore music after restarting.</p>
+  </div>
+
+  <div class="field">
+   <label>Music Volume</label>
+   <input type="range" id="music-setting-volume" min="0" max="100" value="40">
+  </div>
+
+  <div class="actions">
+   <button class="primary" id="save-music" type="button">Save Music</button>
+   <button class="secondary" id="stop-music" type="button">Stop Music</button>
+  </div>
+
+  <p class="notice">Browsers may require you to press Play before background music can start.</p>
+
+  <div class="actions">
+   <button class="secondary" data-close="manager">Close</button>
+  </div>
+ </div>
+</div>
+
+<!-- MAIN BACKGROUND MUSIC BAR -->
+<div id="musicbar">
+ <button id="music-toggle" title="Play or pause" aria-label="Play or pause">▶</button>
+ <button id="music-mute" title="Mute" aria-label="Mute">🔊</button>
+ <input type="range" id="volume" min="0" max="100" value="40" aria-label="Music volume">
+ <span id="music-status">Music off</span>
+</div>
+
+<audio id="music" loop></audio>
+
+<script>
+"use strict";
+
+const DEFAULT_APPS = [
+ {
+  name:"Horizon TV",
+  category:"Video",
+  text:"Your video app. Search, browse and watch.",
+  color:"#5eead4",
+  sources:[{name:"Open App",url:"Horizon-PS5/"}]
+ },
+ {
+  name:"YouTube",
+  category:"Video",
+  text:"Official YouTube website.",
+  color:"#ffb347",
+  sources:[{name:"Open YouTube",url:"https://www.youtube.com/"}]
+ }
+];
+
+let apps = DEFAULT_APPS.map(a => ({
+ ...a,
+ sources:a.sources.map(s => ({...s}))
+}));
+
+const $ = id => document.getElementById(id);
+const audio = $("music");
+let uploadedMusicUrl = "";
+
+function validLink(value) {
+ try {
+  const url = new URL(value,location.href);
+  return url.protocol === "https:" || url.protocol === "http:";
+ } catch {
+  return false;
+ }
+}
+
+function safeLoad() {
+ try {
+  const saved = JSON.parse(localStorage.getItem("horizon-games") || "[]");
+  if (!Array.isArray(saved)) return;
+
+  saved.forEach(app => {
+   if (
+    app &&
+    typeof app.name === "string" &&
+    typeof app.category === "string" &&
+    Array.isArray(app.sources)
+   ) {
+    apps.push({
+     name:app.name,
+     category:app.category,
+     text:typeof app.text === "string" ? app.text : "",
+     color:typeof app.color === "string" ? app.color : "#5eead4",
+     sources:app.sources.filter(s =>
+      s && typeof s.name === "string" &&
+      typeof s.url === "string" && validLink(s.url)
+     )
+    });
+   }
+  });
+ } catch(error) {
+  console.warn("Could not load saved games",error);
+ }
+}
+
+function saveGames() {
+ try {
+  localStorage.setItem(
+   "horizon-games",
+   JSON.stringify(apps.slice(DEFAULT_APPS.length))
+  );
+  return true;
+ } catch(error) {
+  alert("Could not save games. Browser storage may be unavailable.");
+  return false;
+ }
+}
+
+function buildTabs() {
+ const tabs = $("tabs");
+ tabs.textContent = "";
+
+ const categories = ["All",...new Set(apps.map(a => a.category))];
+
+ categories.forEach(category => {
+  const button = document.createElement("button");
+  button.className = "tab";
+  button.textContent = category;
+  button.addEventListener("click",() => showCategory(category));
+  tabs.appendChild(button);
+ });
+}
+
+function showCategory(category) {
+ $("grid").textContent = "";
+ $("heading").textContent = category === "All" ? "All apps" : category;
+
+ document.querySelectorAll(".tab").forEach(tab => {
+  tab.classList.toggle("active",tab.textContent === category);
+ });
+
+ apps.forEach(app => {
+  if (category !== "All" && app.category !== category) return;
+
+  const card = document.createElement("button");
+  card.className = "card";
+
+  const icon = document.createElement("div");
+  icon.className = "icon";
+  icon.style.background = app.color || "#5eead4";
+  icon.textContent = app.name.charAt(0).toUpperCase();
+
+  const label = document.createElement("span");
+  const name = document.createElement("b");
+  name.textContent = app.name;
+
+  const type = document.createElement("small");
+  type.textContent = app.category;
+
+  label.append(name,type);
+  card.append(icon,label);
+  card.addEventListener("click",() => showDetails(app));
+  $("grid").appendChild(card);
+ });
+}
+
+function updateFeatured() {
+ const app = apps[0];
+ if (!app) return;
+
+ $("featured").querySelector("h1").textContent = app.name;
+ $("featured").querySelector("p").textContent = app.text;
+ $("featured-button").onclick = () => showDetails(app);
+}
+
+function showDetails(app) {
+ $("detail-name").textContent = app.name;
+ $("detail-text").textContent = app.text;
+ $("detail-icon").textContent = app.name.charAt(0).toUpperCase();
+ $("detail-icon").style.background = app.color || "#5eead4";
+
+ const list = $("sources");
+ list.textContent = "";
+
+ (app.sources || []).forEach(source => {
+  if (!source || !validLink(source.url)) return;
+
+  const item = document.createElement("div");
+  item.className = "source";
+
+  const info = document.createElement("div");
+  const name = document.createElement("b");
+  name.textContent = source.name;
+
+  const url = document.createElement("small");
+  url.textContent = source.url;
+
+  info.append(name,url);
+
+  const link = document.createElement("a");
+  link.textContent = "Open";
+  link.href = new URL(source.url,location.href).href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+
+  item.append(info,link);
+  list.appendChild(item);
+ });
+
+ if (!list.children.length) {
+  list.textContent = "No valid sources available.";
+ }
+
+ $("details").style.display = "flex";
+}
+
+function closeWindow(id) {
+ $(id).style.display = "none";
+}
+
+document.querySelectorAll("[data-close]").forEach(button => {
+ button.addEventListener("click",() => closeWindow(button.dataset.close));
+});
+
+function parseSources(value) {
+ const sources = [];
+
+ value.split(/\r?\n/).forEach(line => {
+  const split = line.indexOf("|");
+  if (split < 0) return;
+
+  const name = line.slice(0,split).trim();
+  const url = line.slice(split + 1).trim();
+
+  if (name && url && validLink(url)) {
+   sources.push({name,url});
+  }
+ });
+
+ return sources;
+}
+
+function clearForm() {
+ $("game-form").reset();
+ $("edit-index").value = "-1";
+ $("game-color").value = "#5eead4";
+ $("save-game").textContent = "Add Game";
+}
+
+$("game-form").addEventListener("submit",event => {
+ event.preventDefault();
+
+ const name = $("game-name").value.trim();
+ const category = $("game-category").value;
+ const text = $("game-description").value.trim();
+ const color = $("game-color").value;
+ const sources = parseSources($("game-sources").value);
+ const index = Number($("edit-index").value);
+
+ if (!name) {
+  alert("Enter a game name.");
+  return;
+ }
+
+ if (!sources.length) {
+  alert("Add at least one valid source.");
+  return;
+ }
+
+ const app = {
+  name,category,
+  text:text || "Added to Horizon Store.",
+  color,sources
+ };
+
+ if (index >= DEFAULT_APPS.length && index < apps.length) {
+  apps[index] = app;
+ } else {
+  apps.push(app);
+ }
+
+ if (!saveGames()) return;
+
+ clearForm();
+ buildTabs();
+ showCategory("All");
+ updateFeatured();
+ renderManager();
+
+ alert(index >= DEFAULT_APPS.length ? "Game updated!" : "Game added!");
+});
+
+function editGame(index) {
+ const app = apps[index];
+ if (!app || index < DEFAULT_APPS.length) return;
+
+ $("edit-index").value = index;
+ $("game-name").value = app.name;
+ $("game-category").value = app.category;
+ $("game-description").value = app.text;
+ $("game-color").value = app.color || "#5eead4";
+ $("game-sources").value = (app.sources || [])
+  .map(s => s.name + " | " + s.url).join("\n");
+
+ $("save-game").textContent = "Save Changes";
+ $("game-name").focus();
+}
+
+function renderManager() {
+ const list = $("manage-list");
+ list.textContent = "";
+
+ apps.forEach((app,index) => {
+  const item = document.createElement("div");
+  item.className = "manage-item";
+
+  const label = document.createElement("span");
+  label.textContent = app.name + " (" + (app.sources || []).length + " sources)";
+
+  const actions = document.createElement("div");
+  actions.className = "manage-actions";
+
+  if (index >= DEFAULT_APPS.length) {
+   const edit = document.createElement("button");
+   edit.className = "edit";
+   edit.textContent = "Edit";
+   edit.onclick = () => editGame(index);
+
+   const del = document.createElement("button");
+   del.className = "delete";
+   del.textContent = "Delete";
+   del.onclick = () => {
+    if (!confirm("Delete " + app.name + "?")) return;
+
+    apps.splice(index,1);
+    clearForm();
+
+    if (saveGames()) {
+     buildTabs();
+     showCategory("All");
+     updateFeatured();
+     renderManager();
+    }
+   };
+
+   actions.append(edit,del);
+  } else {
+   const fixed = document.createElement("small");
+   fixed.textContent = "Default";
+   actions.append(fixed);
+  }
+
+  item.append(label,actions);
+  list.appendChild(item);
+ });
+}
+
+$("cancel-edit").onclick = clearForm;
+
+$("manager-button").addEventListener("click",() => {
+ renderManager();
+ $("manager").style.display = "flex";
+});
+
+// BACKGROUND MUSIC
+function musicStatus(message) {
+ $("music-status").textContent = message;
+}
+
+function updateMusicControls() {
+ $("music-toggle").textContent = audio.paused ? "▶" : "Ⅱ";
+ $("music-mute").textContent = audio.muted ? "🔇" : "🔊";
+}
+
+function tryPlay() {
+ if (!audio.src) {
+  musicStatus("Add music");
+  return;
+ }
+
+ audio.play().then(() => {
+  musicStatus("Playing");
+  updateMusicControls();
+ }).catch(() => {
+  musicStatus("Press Play");
+  updateMusicControls();
+ });
+}
+
+function setMusic(url) {
+ if (!url || !validLink(url)) {
+  musicStatus("Invalid music link");
+  return;
+ }
+
+ audio.src = new URL(url,location.href).href;
+ audio.load();
+ tryPlay();
+}
+
+$("music-toggle").onclick = () => {
+ if (audio.paused) {
+  tryPlay();
+ } else {
+  audio.pause();
+  musicStatus("Paused");
+ }
+ updateMusicControls();
+};
+
+$("music-mute").onclick = () => {
+ audio.muted = !audio.muted;
+ updateMusicControls();
+};
+
+$("volume").oninput = function() {
+ audio.volume = Number(this.value) / 100;
+ $("music-setting-volume").value = this.value;
+};
+
+$("music-setting-volume").oninput = function() {
+ audio.volume = Number(this.value) / 100;
+ $("volume").value = this.value;
+};
+
+$("music-file").addEventListener("change",function() {
+ const file = this.files && this.files[0];
+ if (!file) return;
+
+ if (uploadedMusicUrl) URL.revokeObjectURL(uploadedMusicUrl);
+ uploadedMusicUrl = URL.createObjectURL(file);
+
+ audio.src = uploadedMusicUrl;
+ audio.load();
+ tryPlay();
+ musicStatus("Uploaded file");
+});
+
+$("save-music").onclick = () => {
+ const url = $("music-url").value.trim();
+ const volume = $("music-setting-volume").value;
+
+ if (url && !validLink(url)) {
+  alert("Enter a valid audio URL or relative file path.");
+  return;
+ }
+
+ try {
+  localStorage.setItem("horizon-music-url",url);
+  localStorage.setItem("horizon-music-volume",volume);
+ } catch(error) {
+  alert("Could not save music settings.");
+  return;
+ }
+
+ audio.volume = Number(volume) / 100;
+ $("volume").value = volume;
+
+ if (url) {
+  if (uploadedMusicUrl) {
+   URL.revokeObjectURL(uploadedMusicUrl);
+   uploadedMusicUrl = "";
+  }
+  setMusic(url);
+ } else if (!$("music-file").files.length) {
+  audio.pause();
+  audio.removeAttribute("src");
+  audio.load();
+  musicStatus("Music disabled");
+ }
+
+ alert("Music settings saved!");
+};
+
+$("stop-music").onclick = () => {
+ audio.pause();
+ musicStatus("Stopped");
+ updateMusicControls();
+};
+
+audio.addEventListener("play",updateMusicControls);
+audio.addEventListener("pause",updateMusicControls);
+audio.addEventListener("error",() => musicStatus("Music unavailable"));
+
+// RESTORE SAVED MUSIC
+try {
+ const savedUrl = localStorage.getItem("horizon-music-url") || "";
+ const savedVolume = Number(localStorage.getItem("horizon-music-volume") || 40);
+
+ $("music-url").value = savedUrl;
+ $("music-setting-volume").value = savedVolume;
+ $("volume").value = savedVolume;
+ audio.volume = savedVolume / 100;
+
+ if (savedUrl) {
+  audio.src = new URL(savedUrl,location.href).href;
+  musicStatus("Press Play");
+ } else {
+  musicStatus("Music off");
+ }
+} catch(error) {
+ console.warn("Music settings could not load",error);
+}
+
+// KEYBOARD / CONTROLLER SUPPORT
+document.addEventListener("keydown",event => {
+ if (event.key === "Escape") {
+  $("details").style.display = "none";
+  $("manager").style.display = "none";
+ }
+});
+
+// INITIALIZE
+safeLoad();
+buildTabs();
+showCategory("All");
+updateFeatured();
+renderManager();
+updateMusicControls();
+</script>
+</body>
+</html>
+```
